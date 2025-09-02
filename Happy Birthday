@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday, Me amore 💖</title>
+  <meta name="description" content="A single‑file romantic birthday card you can edit in Notepad++ and open on any computer." />
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --card:#12182a;
+      --accent:#ff4d6d;
+      --accent-2:#ffd166;
+      --text:#f5f7ff;
+      --muted:#b8c0ff;
+      --glass:rgba(255,255,255,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 900px at 80% -10%, #1a2036, transparent),
+                  radial-gradient(900px 700px at -20% 120%, #11162a, transparent),
+                  var(--bg);
+      overflow-x:hidden;
+    }
+
+    /* Floating hearts background */
+    .heart{position:fixed; left:var(--x); top:var(--y); font-size:var(--s); filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); opacity:.86; animation: float 12s linear infinite}
+    @keyframes float{0%{transform:translateY(0) scale(1)} 100%{transform:translateY(-120vh) scale(1.2); opacity:0}}
+
+    .wrap{min-height:100%; display:grid; place-items:center; padding:24px}
+    .card{
+      width:min(920px, 92vw);
+      background:linear-gradient(180deg,var(--glass), transparent 60%), var(--card);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:28px;
+      box-shadow:0 20px 60px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .hero{
+      position:relative; padding:28px 28px 18px; text-align:center; overflow:hidden;
+    }
+    .hero h1{margin:0; font-size:clamp(28px, 5vw, 52px); line-height:1.1}
+    .subtitle{color:var(--muted); margin-top:8px}
+
+    /* Envelope / reveal */
+    .envelope{
+      margin:28px auto 8px; width:260px; height:170px; position:relative; cursor:pointer;
+      transform-style:preserve-3d; transition: transform .35s ease, box-shadow .25s ease;
+      perspective:800px;
+    }
+    .env-body{position:absolute; inset:0; background:#ffb3c1; border-radius:12px; box-shadow: inset 0 -10px 20px rgba(0,0,0,.12)}
+    .env-flap{position:absolute; left:0; right:0; top:0; height:60%; transform-origin:top center; background:linear-gradient(180deg,#ffccd5,#ff8fa3); clip-path: polygon(0 0, 100% 0, 50% 60%); border-top-left-radius:12px; border-top-right-radius:12px; transition: transform .9s cubic-bezier(.2,.8,.2,1)}
+    .envelope.open{transform: translateY(-6px) rotateX(6deg); box-shadow:0 30px 70px rgba(0,0,0,.45)}
+    .envelope.open .env-flap{transform: rotateX(180deg)}
+    .open-label{font-weight:600; letter-spacing:.2px; margin-top:10px; color:var(--muted)}
+
+    .reveal{
+      max-height:0; overflow:hidden; transition:max-height 1s ease; padding-inline:28px
+    }
+    .reveal.show{max-height:1400px}
+
+    /* Message */
+    .note{
+      margin:18px auto 6px; width:min(720px, 90%);
+      background: rgba(255,255,255,.06);
+      border:1px dashed rgba(255,255,255,.25);
+      border-radius:20px; padding:20px 18px;
+    }
+    .note p{font-size:clamp(16px, 2.2vw, 18px); line-height:1.7; margin:0}
+    .type{border-right:2px solid var(--accent); white-space:pre-wrap}
+
+    /* Countdown */
+    .countdown{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:18px 0}
+    .chip{background:rgba(255,255,255,.08); padding:10px 14px; border-radius:999px; font-weight:600}
+
+    /* Gallery */
+    .grid{display:grid; grid-template-columns: repeat( auto-fit, minmax(160px, 1fr) ); gap:14px; margin:18px auto; width:min(780px, 92%)}
+    .ph{position:relative; aspect-ratio: 4 / 3; border-radius:16px; overflow:hidden; background:#0f1426; border:1px solid rgba(255,255,255,.07)}
+    .ph img{width:100%; height:100%; object-fit:cover; display:block; filter:contrast(1.02) saturate(1.06)}
+    .ph::after{content:""; position:absolute; inset:0; box-shadow: inset 0 -40px 80px rgba(0,0,0,.35)}
+
+    /* Controls */
+    .controls{display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 28px}
+    button{appearance:none; border:1px solid rgba(255,255,255,.2); background:transparent; color:var(--text); padding:10px 14px; border-radius:14px; font-weight:700; cursor:pointer; transition:.25s; backdrop-filter: blur(6px)}
+    button:hover{transform: translateY(-1px); box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .primary{background:linear-gradient(90deg, var(--accent), #ff758f); border:none}
+    .ghost{border-color:rgba(255,255,255,.28)}
+
+    footer{padding:18px; text-align:center; color:var(--muted); font-size:14px}
+    .sig{font-weight:700; color:#ffcad4}
+
+    canvas{position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
+
+    /* Responsive fix for very narrow screens */
+    @media (max-width:420px){ .envelope{transform: scale(.9)} }
+  </style>
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti"></canvas>
+
+  <!-- Floating hearts will be injected by JS -->
+
+  <div class="wrap">
+    <div class="card">
+      <div class="hero">
+        <h1>Happy Birthday, <span id="gfName">Me amore</span> 🎂💘</h1>
+        <div class="subtitle" id="bdayDate">Today is all about you ✨</div>
+
+        <div class="envelope" id="envelope" title="Open your surprise!">
+          <div class="env-body"></div>
+          <div class="env-flap"></div>
+        </div>
+        <div class="open-label">Click the envelope</div>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <div class="note">
+          <p class="type" id="message"></p>
+        </div>
+
+        <div class="countdown" id="countdown" aria-live="polite"></div>
+
+        <div class="grid" id="gallery"></div>
+
+        <div class="controls">
+          <button class="primary" id="blast">🎉 Confetti</button>
+          <button class="ghost" id="toggleMusic">▶️ Play "Perfect"</button>
+          <button class="ghost" id="switchTheme">🌈 Theme</button>
+        </div>
+      </div>
+
+      <footer>
+        With all my love, <span class="sig" id="yourName">— Arpit</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Music: Perfect (place the mp3 in same folder) -->
+  <audio id="audio" src="Perfect - 320Kbps-(Mr-Jat.in).mp3" preload="none"></audio>
+
+<script>
+/********************
+ * EASY CUSTOMIZATION
+ ********************/
+const CONFIG = {
+  GIRLFRIEND_NAME: "Me amore",
+  YOUR_NAME: "Arpit",
+  BDAY_DATE: "2025-11-20", // yyyy-mm-dd (optional; used for countdown)
+  THEME: {
+    accent: "#ff4d6d", // primary heart color
+    accent2: "#ffd166", // confetti accent
+    background: "#0b0f1a", // page background
+    card: "#12182a",
+    text: "#f5f7ff",
+    muted: "#b8c0ff"
+  },
+  MESSAGE: `My dearest {name},\n\nEvery moment with you turns ordinary days into little festivals.\nThank you for your kindness, your smile, and the way you make my world brighter.\n\nOn your birthday, I promise more laughter, more adventures, and endless love.\n\nHappy Birthday, gorgeous! 💖🥳`,
+  PHOTOS: [
+    // Add image URLs or local filenames (place images next to this HTML)
+    // Example online images (replace with your own!):
+    "https://images.unsplash.com/photo-1519741497674-611481863552",
+    "https://images.unsplash.com/photo-1520975937869-2bf37a8e84b0",
+    "https://images.unsplash.com/photo-1544025162-d76694265947",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    "https://images.unsplash.com/photo-1520975682038-c1e6c44d7d8e"
+  ]
+};
+
+/* Apply theme */
+(function applyTheme(){
+  const r = document.documentElement;
+  r.style.setProperty('--bg', CONFIG.THEME.background);
+  r.style.setProperty('--card', CONFIG.THEME.card);
+  r.style.setProperty('--accent', CONFIG.THEME.accent);
+  r.style.setProperty('--accent-2', CONFIG.THEME.accent2);
+  r.style.setProperty('--text', CONFIG.THEME.text);
+  r.style.setProperty('--muted', CONFIG.THEME.muted);
+})();
+
+/* Fill dynamic text */
+const gfName = document.getElementById('gfName');
+const yourName = document.getElementById('yourName');
+const bdayDate = document.getElementById('bdayDate');
+
+gfName.textContent = CONFIG.GIRLFRIEND_NAME;
+const niceDate = CONFIG.BDAY_DATE ? new Date(CONFIG.BDAY_DATE + 'T00:00:00') : null;
+if(niceDate){
+  bdayDate.textContent = niceDate.toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+}
+
+yourName.textContent = '— ' + CONFIG.YOUR_NAME;
+
+/* Typewriter message */
+const msg = CONFIG.MESSAGE.replace('{name}', CONFIG.GIRLFRIEND_NAME);
+const msgEl = document.getElementById('message');
+let i=0; function type(){
+  if(i<=msg.length){ msgEl.textContent = msg.slice(0,i); i++; setTimeout(type, 18); }
+  else msgEl.classList.remove('type');
+}
+
+/* Envelope reveal */
+const env = document.getElementById('envelope');
+const reveal = document.getElementById('reveal');
+let opened = false;
+env.addEventListener('click', ()=>{
+  opened = !opened;
+  env.classList.toggle('open', opened);
+  reveal.classList.toggle('show', opened);
+  if(opened){ type(); fireConfettiBurst(220); playAudio(); }
+});
+
+/* Small hover interaction for envelope */
+env.addEventListener('mouseover', ()=>{ if(!opened) env.style.transform = 'scale(1.03)'; });
+env.addEventListener('mouseout', ()=>{ if(!opened) env.style.transform = 'scale(1)'; });
+
+/* Countdown (if a future date is set) */
+const countdown = document.getElementById('countdown');
+function renderCountdown(){
+  if(!niceDate){ countdown.innerHTML=''; return; }
+  const now = new Date();
+  let diff = niceDate - now;
+  const past = diff <= 0;
+  diff = Math.abs(diff);
+  const d = Math.floor(diff/86400000);
+  const h = Math.floor((diff%86400000)/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  countdown.innerHTML = past
+    ? `<span class="chip">🎂 It\'s your day — Happy Birthday!</span>`
+    : `<span class="chip">${d} days</span><span class="chip">${h} hrs</span><span class="chip">${m} min</span><span class="chip">${s} sec</span>`
+}
+setInterval(renderCountdown, 1000); renderCountdown();
+
+/* Gallery */
+const gallery = document.getElementById('gallery');
+CONFIG.PHOTOS.forEach(src=>{
+  const d = document.createElement('div'); d.className='ph';
+  const img = document.createElement('img'); img.loading='lazy'; img.src = src;
+  d.appendChild(img); gallery.appendChild(d);
+});
+
+/* Hearts background */
+function spawnHeart(){
+  const h = document.createElement('div');
+  h.className='heart';
+  h.style.setProperty('--x', Math.random()*100+'vw');
+  h.style.setProperty('--y', '110vh');
+  h.style.setProperty('--s', (Math.random()*28+16)+'px');
+  h.textContent = Math.random()>.5 ? '💖' : '💘';
+  document.body.appendChild(h);
+  setTimeout(()=> h.remove(), 12000);
+}
+setInterval(spawnHeart, 900);
+
+/* Confetti */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let W, H, confetti=[];
+function resize(){ W = canvas.width = innerWidth * devicePixelRatio; H = canvas.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', resize); resize();
+
+function addConfetti(n=120){
+  for(let i=0;i<n;i++){
+    confetti.push({
+      x: Math.random()*W,
+      y: -Math.random()*H,
+      w: 6+Math.random()*10,
+      h: 6+Math.random()*14,
+      r: Math.random()*Math.PI,
+      v: 2 + Math.random()*3,
+      c: Math.random()>.5 ? getComputedStyle(document.documentElement).getPropertyValue('--accent') : getComputedStyle(document.documentElement).getPropertyValue('--accent-2')
+    });
+  }
+}
+function fireConfettiBurst(n=160){ addConfetti(n); }
+
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  confetti.forEach(p=>{
+    p.y += p.v; p.r += .03; p.x += Math.sin(p.y*.01)*1.5;
+  });
+  confetti = confetti.filter(p=> p.y < H+40);
+  // draw
+  confetti.forEach(p=>{
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.restore();
+  });
+  requestAnimationFrame(tick);
+}
+addEventListener('load', tick);
+
+/* Controls */
+const blast = document.getElementById('blast'); blast.addEventListener('click', ()=> fireConfettiBurst(200));
+
+/* Music control (Perfect) */
+const audio = document.getElementById('audio');
+const musicBtn = document.getElementById('toggleMusic');
+function playAudio(){
+  if(!audio) return;
+  audio.volume = .6; audio.loop = true; audio.play().then(()=>{ musicBtn.textContent='⏸ Pause "Perfect"'; }).catch(()=>{});
+}
+function toggleAudio(){ if(audio.paused){ playAudio(); } else { audio.pause(); musicBtn.textContent='▶️ Play "Perfect"'; } }
+musicBtn.addEventListener('click', toggleAudio);
+
+/* Theme switcher */
+const switchBtn = document.getElementById('switchTheme');
+switchBtn.addEventListener('click', ()=>{
+  const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#0b0f1a';
+  if(dark){
+    document.documentElement.style.setProperty('--bg', '#fff3f4');
+    document.documentElement.style.setProperty('--card', '#ffe8ec');
+    document.documentElement.style.setProperty('--text', '#2b2b2b');
+    document.documentElement.style.setProperty('--muted', '#6b6b6b');
+  }else{
+    applyTheme();
+  }
+});
+
+/* Accessibility: press Enter on envelope */
+env.tabIndex = 0; env.addEventListener('keypress',(e)=>{ if(e.key==='Enter') env.click(); });
+</script>
+</body>
+</html>
